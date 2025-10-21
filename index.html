@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Turske serije</title>
+<style>
+body { margin:0; font-family: Arial, sans-serif; background:#111; color:#fff; }
+header { background:#1a1a1a; padding:20px; text-align:center; font-size:26px; color:#ffcc00; }
+#search { width:90%; max-width:400px; margin:15px auto; display:block; padding:8px; font-size:16px; border-radius:5px; border:none; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:20px; padding:20px; }
+.card { text-align:center; background:#1e1e1e; border-radius:10px; overflow:hidden; box-shadow:0 0 15px rgba(0,0,0,0.5); cursor:pointer; }
+.card img { width:100%; height:240px; object-fit:cover; }
+.card h3 { margin:10px 0; color:#ffcc00; font-size:16px; }
+#player-container { display:none; text-align:center; padding:20px; }
+video { width:100%; max-width:800px; border:2px solid #000; border-radius:8px; margin-bottom:15px; } /* 🔹 sada crni okvir */
+.video-list { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.video-list button { width:40px; height:40px; background:#222; border:none; border-radius:50%; color:#ffcc00; font-weight:bold; cursor:pointer; font-size:16px; transition:0.3s; }
+.video-list button:hover { background:#ffcc00; color:#111; }
+.video-list button.active { background:#ffcc00; color:#111; box-shadow:0 0 10px #ffcc00; }
+.back { display:block; text-align:center; margin:15px; color:#ffcc00; text-decoration:none; cursor:pointer; }
+.pagination { text-align:center; margin:15px; }
+.pagination button { margin:0 3px; padding:5px 10px; background:#222; color:#ffcc00; border:none; border-radius:5px; cursor:pointer; }
+.pagination button.active { background:#ffcc00; color:#111; font-weight:bold; }
+</style>
+</head>
+<body>
+
+<header>🎬 Turske Serije</header>
+<input type="text" id="search" placeholder="Pretraži serije...">
+
+<div id="grid" class="grid"></div>
+<div class="pagination" id="pagination"></div>
+
+<div id="player-container">
+  <a class="back" onclick="showGrid()">← Povratak na sve serije</a>
+  <h1 id="serie-title"></h1>
+  <div class="video-player">
+    <video id="player" controls>
+      <source src="" type="video/mp4">
+      Vaš browser ne podržava video tag.
+    </video>
+  </div>
+  <div class="video-list" id="video-list"></div>
+</div>
+
+<script>
+// Serije i epizode
+const serije = [
+  {
+    name:"Nevjera",
+    poster:"https://www.themoviedb.org/t/p/w600_and_h900_bestv2/47tPvMrNzquyC9GTrELfX9vRQNm.jpg",
+    videos:[
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997399.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997400.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997401.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997402.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997403.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997404.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997405.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997406.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997407.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997408.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997409.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997410.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997411.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997412.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997413.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997414.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997415.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997416.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997417.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997418.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997419.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997420.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997421.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997422.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997423.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997424.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997425.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997426.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997427.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997428.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997429.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997430.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997431.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997432.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997433.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997434.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997435.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997436.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997437.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997438.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997439.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997440.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997441.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997442.mp4", 
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997443.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997444.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997445.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997446.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997447.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997448.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997449.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997450.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997451.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997452.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997453.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997454.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997455.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997456.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997457.mp4",
+     "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/997458.mp4"
+    ]
+  },
+  {
+    name:"Gospođa Fazilet i njene kćeri",
+    poster:"https://www.themoviedb.org/t/p/w600_and_h900_bestv2/3zE4HtsY5vFKedgKHaMxIO0z2T3.jpg",
+    videos:[
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825161.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825162.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825163.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825164.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825165.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825166.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825167.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825168.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825169.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825170.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825171.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825172.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825173.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825174.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825175.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825176.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825177.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825178.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825179.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825180.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825181.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825182.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825183.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825184.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825185.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825186.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825187.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825188.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825189.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825190.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825191.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825192.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825193.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825194.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825195.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825196.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825197.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825198.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825199.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825200.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825201.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825202.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825203.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825204.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825205.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825206.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825207.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825208.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825209.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1825210.mkv"
+      
+    ]
+  },
+  {
+
+
+    name:"Izdaja",
+    poster:"https://www.themoviedb.org/t/p/w600_and_h900_bestv2/iCFFcUSqI4VHMoa50K25X2UEXxV.jpg",
+    videos:[
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776426.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776427.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776428.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776429.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776430.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776431.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776432.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776433.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776434.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776435.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776436.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776437.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776438.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776439.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776440.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776441.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776442.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776443.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776444.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776445.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776446.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776447.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776448.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776449.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776450.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776451.mkv",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1776452.mkv"
+
+
+    ]
+  },
+  {
+
+
+    name:"Crni Ujak",
+    poster:"https://image.tmdb.org/t/p/w600_and_h900_bestv2/5FAqOc2tsAIOpu846Q4UakaCYad.jpg",
+    videos:[
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574156.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574157.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574158.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574159.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574160.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574161.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574162.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574163.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574164.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574165.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574166.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574167.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574168.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574169.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574170.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574171.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574172.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574173.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574174.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574175.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574176.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574177.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574178.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574179.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574180.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574181.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574182.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574183.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574184.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574185.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574186.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574187.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574188.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574189.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574190.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574191.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574192.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574193.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574194.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574195.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574196.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574197.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574198.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574199.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574200.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574201.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574202.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574203.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574204.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574205.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574206.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574207.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574208.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574209.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574210.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574211.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574212.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574213.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574214.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574215.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574216.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574217.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574218.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574219.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574220.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574221.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574222.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574223.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574224.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574225.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574226.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574227.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574228.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574229.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574230.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574231.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574232.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574233.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574234.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574235.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574236.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574237.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574238.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574239.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574240.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574241.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574242.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574243.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574244.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574245.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574246.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574247.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574248.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574249.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574250.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574251.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574252.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574253.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574254.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574255.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574256.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574257.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574258.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574259.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574260.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574261.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574262.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574263.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574264.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574265.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574266.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574267.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574268.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574269.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574270.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574271.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574272.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574273.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574274.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574275.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574276.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574277.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574278.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574279.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574280.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574281.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574282.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574283.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574284.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574285.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574286.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574287.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574288.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574289.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574290.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574291.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574292.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574293.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574294.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574295.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574296.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574297.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574298.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574299.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574300.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574301.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574302.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1574304.mp4"
+    ]
+  },
+  {
+
+
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+
+
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+
+    name:"Izdaja",
+    poster:"https://www.themoviedb.org/t/p/w600_and_h900_bestv2/iCFFcUSqI4VHMoa50K25X2UEXxV.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Dirilis Ertugrul",
+    poster:"videos/dirilis/poster.jpg",
+    videos:[
+      "videos/dirilis/01.mp4",
+      "videos/dirilis/02.mkv",
+      "videos/dirilis/03.mp4"
+    ]
+  },
+  {
+    name:"Tvoj rodni dom ti je sudbina",
+    poster:"https://www.themoviedb.org/t/p/w600_and_h900_bestv2/eGmlp6GzcJcXXuXoRkrO3AflDaz.jpg",
+    videos:[
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519536.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519537.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519538.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519539.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519540.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519541.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519542.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519543.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519544.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519545.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519546.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519547.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519548.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519549.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519550.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519551.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519552.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519553.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519554.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519555.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519556.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519557.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519558.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519559.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519560.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519561.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519562.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519563.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519564.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519565.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519566.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519567.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519568.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519569.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519570.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519571.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519572.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519573.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519574.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519575.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519576.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519577.mp4",
+      "http://aes1.alphatx.me:80/series/1d5d10bbc8/597f09cf1152/1519578.mp4"
+    ]
+  }
+];
+
+let currentPage = 1;
+const perPage = 10;
+
+function displayGrid(page=1, filter=""){
+  const grid = document.getElementById("grid");
+  grid.innerHTML="";
+  const filtered = serije.filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
+  const totalPages = Math.ceil(filtered.length/perPage);
+  if(page>totalPages) page=totalPages;
+  const start = (page-1)*perPage;
+  const end = start + perPage;
+  filtered.slice(start,end).forEach((serie,index)=>{
+    const card = document.createElement("div");
+    card.className="card";
+    card.innerHTML=`<img src="${serie.poster}" alt="${serie.name}"><h3>${serie.name}</h3>`;
+    card.onclick = ()=>showSerie(serije.indexOf(serie));
+    grid.appendChild(card);
+  });
+  displayPagination(totalPages, page, filter);
+}
+
+function displayPagination(totalPages, current, filter){
+  const pag = document.getElementById("pagination");
+  pag.innerHTML="";
+  for(let i=1;i<=totalPages;i++){
+    const btn = document.createElement("button");
+    btn.textContent=i;
+    if(i===current) btn.classList.add("active");
+    btn.onclick = ()=>{ currentPage=i; displayGrid(i, filter); };
+    pag.appendChild(btn);
+  }
+}
+
+document.getElementById("search").addEventListener("input", function(){
+  currentPage=1;
+  displayGrid(1,this.value);
+});
+
+displayGrid();
+
+function showSerie(index){
+  const serie = serije[index];
+  document.getElementById("grid").style.display="none";
+  document.getElementById("pagination").style.display="none";
+  const container = document.getElementById("player-container");
+  container.style.display="block";
+  document.getElementById("serie-title").textContent = serie.name;
+  const list = document.getElementById("video-list");
+  list.innerHTML="";
+  serie.videos.forEach((video,i)=>{
+    list.innerHTML += `<button onclick="playEpisode('${video}', this)">${i+1}</button>`;
+  });
+  playEpisode(serie.videos[0], list.querySelector("button"));
+}
+
+function playEpisode(videoPath, btn){
+  const player = document.getElementById("player");
+  player.querySelector("source").src = videoPath;
+  player.load();
+  player.play();
+  player.scrollIntoView({behavior:'smooth'});
+  document.querySelectorAll(".video-list button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function showGrid(){
+  document.getElementById("player-container").style.display="none";
+  document.getElementById("grid").style.display="grid";
+  document.getElementById("pagination").style.display="block";
+}
+</script>
+
+</body>
+</html>
